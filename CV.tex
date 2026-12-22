@@ -1,11 +1,11 @@
 %==============================================================
 %  One-Page CV Template — Quant / Finance / Engineering style
-%  Compile with any pdfLaTeX (Overleaf, TeX Live, MiKTeX)
+%  Compile with pdfLaTeX (Overleaf, TeX Live, MiKTeX)
 %  License: MIT
 %==============================================================
 \documentclass[11pt,a4paper]{article}
 
-% - Packages 
+% - Packages
 \usepackage[a4paper, top=0.45in, bottom=0.45in,
             left=0.5in, right=0.5in]{geometry}
 \usepackage[T1]{fontenc}
@@ -14,7 +14,7 @@
 \usepackage{enumitem}
 \usepackage{etoolbox}
 \usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
+\hypersetup{pdftitle={Your Name - CV}, pdfauthor={Your Name}}
 
 % Make the PDF text machine-readable (helps ATS parsers)
 \input{glyphtounicode}
@@ -25,33 +25,44 @@
 \raggedbottom
 \raggedright
 
-% - Sections 
+% - Sections
 \titleformat{\section}
   {\large\bfseries}{}{0em}{\MakeUppercase}[\vspace{-2pt}\titlerule]
 \titlespacing*{\section}{0pt}{6pt}{5pt}
 
-%- Macros 
+% - Macros
+% Visible cue for clickable text: \cvlink{url-without-https}{Text}
+\newcommand{\cvlink}[2]{\href{https://#1}{\underline{#2}}}
+
+% Separator printed only between non-empty header fields
+\newif\ifcvfirst
+\newcommand{\cvsep}{\ifcvfirst\cvfirstfalse\else\ \textbar\ \fi}
+
 % Header: \cvheader{Name}{phone}{email}{linkedin-url}{github-url}
+% Any field except the name can be left empty.
 \newcommand{\cvheader}[5]{%
   \begin{center}
     {\LARGE\bfseries #1}\\[3pt]
-    \small #2
-    \ifblank{#3}{}{\ \textbar\ \href{mailto:#3}{#3}}%
-    \ifblank{#4}{}{\ \textbar\ \href{https://#4}{#4}}%
-    \ifblank{#5}{}{\ \textbar\ \href{https://#5}{#5}}%
+    \small\cvfirsttrue
+    \ifblank{#2}{}{\cvsep #2}%
+    \ifblank{#3}{}{\cvsep\href{mailto:#3}{\detokenize{#3}}}%
+    \ifblank{#4}{}{\cvsep\cvlink{#4}{LinkedIn}}%
+    \ifblank{#5}{}{\cvsep\cvlink{#5}{GitHub}}%
   \end{center}
   \vspace{-8pt}
 }
 
 % Entry: \cventry{Organization}{Tagline}{Location}{Role/Degree}{Dates}
+% Keep the tagline short so that the first line does not wrap.
 \newcommand{\cventry}[5]{%
   \textbf{#1}\ifblank{#2}{}{\ \textbar\ #2}\hfill\textbf{#3}\\
   \textit{#4}\hfill\textit{#5}\par
 }
 
-% Project: \cvproject{Project name}{Location}
-\newcommand{\cvproject}[2]{%
-  \textbf{#1}\hfill\textbf{#2}\par
+% Project: \cvproject{Project name}{Stack}{repo-url}
+\newcommand{\cvproject}[3]{%
+  \textbf{#1}\ifblank{#2}{}{\ \textbar\ \textit{#2}}%
+  \ifblank{#3}{}{\hfill\cvlink{#3}{GitHub}}\par
 }
 
 % Bullet list
@@ -71,39 +82,46 @@
          {linkedin.com/in/yourname}
          {github.com/yourname}
 
-% - Education 
+% - Education
 \section{Education}
 
-\cventry{University Name}{Ranked \#X Engineering School in Europe}
+\cventry{University Name}{Ranked \#X Engineering School in Europe (Source, Year)}
         {City, Country}{MSc in Mathematical Engineering}{Sep 2025 -- Jun 2027}
 \begin{cvitems}
   \item Relevant coursework: Optimization, Statistical Methods, Machine Learning,
         Stochastic Simulation, Numerical Methods for Differential Equations
 \end{cvitems}
 
-\cventry{University Name}{Ranked \#1 in CS \& EE in Country}
+\cventry{University Name}{Ranked \#1 in CS \& EE in Country (Source, Year)}
         {City, Country}{BSc in Software Engineering}{Sep 2021 -- Jul 2025}
 \begin{cvitems}
-  \item Relevant coursework: Algorithms, Probability and Statistics,
+  \item GPA: X.X/X.X; relevant coursework: Algorithms, Probability and Statistics,
         Numerical Analysis, Engineering Optimization
 \end{cvitems}
 
-% - Experience 
+% - Experience
 \section{Work Experience}
 
 \cventry{Company Name}{}
         {City, Country}{Quantitative Analyst Intern -- Team Name}{Jun 2026 -- Sep 2026}
 \begin{cvitems}
   \item Action verb + what you built + the method or tool used, reducing
-        a metric by approximately XX\%
-  \item Accelerated a process through a specific technique, improving
-        runtime by up to XX\%
+        a metric by XX\% relative to a baseline
+  \item Accelerated a process through a specific technique, cutting
+        runtime from XX to XX minutes
   \item Built a benchmark suite comparing solver A and solver B on runtime,
         feasibility, and numerical stability
 \end{cvitems}
 
+\cventry{Startup Name}{One-line description \textbar\ \cvlink{www.example.com}{Website}}
+        {City, Country}{Co-Founder and Software Engineer}{Jun 2023 -- Jun 2026}
+\begin{cvitems}
+  \item Developed an image-processing algorithm achieving XX\% classification accuracy
+  \item Improved a segmentation model's Dice coefficient by XX\% over the baseline
+\end{cvitems}
+
 \cventry{Company Name}{Short description of the firm}
-        {City, Country}{Quantitative Research Analyst}{Aug 2024 -- Dec 2025}
+        {City, Country}{Quantitative Research Analyst (Part-time)}{Aug 2024 -- Dec 2025}
 \begin{cvitems}
   \item Developed robust optimization models in Python using shrinkage,
         resampling, and uncertainty sets
@@ -116,45 +134,38 @@
 \cventry{Company Name}{}
         {City, Country}{Data Science Intern}{Apr 2023 -- Aug 2024}
 \begin{cvitems}
-  \item Contributed to a time-series forecasting model, reducing forecast
-        error by more than XX\% relative to the baseline
-  \item Developed product features used by XX+ users
+  \item Built a time-series forecasting model, reducing forecast
+        error by XX\% relative to the baseline
+  \item Developed product features used by XX users
 \end{cvitems}
 
-% - Extracurriculars 
+% - Projects
+\section{Projects}
+
+\cvproject{Project Name One}{C++, OpenMP}{github.com/yourname/project-one}
+\begin{cvitems}
+  \item Built a parallel solver for a specific physical problem using
+        a named method, achieving an XXx speedup on XX cores
+\end{cvitems}
+
+\cvproject{Project Name Two}{C++, Assembly}{github.com/yourname/project-two}
+\begin{cvitems}
+  \item Developed an operating-system kernel with threads, scheduling,
+        memory allocation, and synchronization
+\end{cvitems}
+
+% - Extracurriculars
 \section{Extracurriculars}
 
 \cventry{Organization Name}{Quantitative Trading Student Network}
         {Remote}{Analyst}{Jul 2026 -- Present}
 \begin{cvitems}
-  \item Developed and backtested a systematic strategy with robustness tests
-        and transaction costs, achieving X.XX out-of-sample Sharpe
+  \item Backtested a systematic strategy on [universe], [period], achieving
+        X.XX out-of-sample Sharpe net of transaction costs
   \item Completed training in market microstructure and strategy research
 \end{cvitems}
 
-\cventry{Startup Name}{One-line description \textbar\ \href{https://www.example.com}{www.example.com}}
-        {City, Country}{Co-Founder and Software Engineer}{Jun 2023 -- Jun 2026}
-\begin{cvitems}
-  \item Developed an image-processing algorithm achieving XX\% classification accuracy
-  \item Improved a segmentation model's Dice coefficient by XX\% over the baseline
-\end{cvitems}
-
-%- Projects 
-\section{Projects}
-
-\cvproject{Project Name One}{City, Country}
-\begin{cvitems}
-  \item Built a parallel C++/OpenMP solver for numerical simulation of
-        a specific physical problem using a named method
-\end{cvitems}
-
-\cvproject{Project Name Two}{City, Country}
-\begin{cvitems}
-  \item Developed an operating-system kernel in C++ and assembly with threads,
-        scheduling, memory allocation, and synchronization
-\end{cvitems}
-
-% - Skills 
+% - Skills
 \section{Skills \& Languages}
 
 \textbf{Programming:} Python (NumPy, pandas, SciPy, CVXPY), C++, SQL, MATLAB, Git\\
